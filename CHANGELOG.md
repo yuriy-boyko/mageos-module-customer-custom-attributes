@@ -8,6 +8,10 @@ For what the module does, see the [user guide](docs/guide/README.md).
 ## [Unreleased]
 
 ### Added
+- **Luma support** ([guide](docs/guide/10-luma.md)): the custom attributes of the registration, Account Information and Add/Edit
+  Address forms, and the address attributes of the Luma checkout (shipping and billing address forms) with client validation,
+  dependency rules and customer group restrictions, "Label: value" lines in the checkout address cards and summaries. The admin
+  option "Hyvä Checkout Address Forms" is now "Checkout Address Forms (Hyvä Checkout and Luma)" (same form code).
 - **Shown in** column in the attribute grids: the storefront forms of every attribute (account forms in bold, "+N other" for forms of
   other modules, "Admin only" for none).
 - **Save on Orders** (customer attributes, Storefront Properties, default Yes): switch it off for internal values that do not belong to
@@ -61,6 +65,7 @@ For what the module does, see the [user guide](docs/guide/README.md).
 - An attribute whose code is also a `customer_*` field of the quote (`note` is the cart note) no longer takes the value a customer types in
   that field through the cart API: the order snapshot reads the quote's `customer_<code>` data in the admin area only (the admin order
   create form). The attribute grid warns about attributes with a reserved code, which a data patch can create and the admin form refuses.
+- A required customer attribute hidden by a rule and empty made core's customer validation fail, which stops the Luma checkout.
 
 ## [0.1.0] - 2026-11-23
 
