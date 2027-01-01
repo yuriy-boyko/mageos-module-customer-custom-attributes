@@ -88,7 +88,11 @@ class ValidateRulesBuilderTest extends TestCase
         self::assertSame("2020-01-01", $this->builder->formatDate(1577836800));
         self::assertSame("2020-01-01", $this->builder->formatDate("1577836800"));
         self::assertSame("", $this->builder->formatDate(null));
-        self::assertSame("", $this->builder->formatDate(0));
+        self::assertSame("", $this->builder->formatDate(""));
+        // timestamp 0 is a date, not a missing one
+        self::assertSame("1970-01-01", $this->builder->formatDate(0));
+        self::assertSame("1970-01-01", $this->builder->formatDate("0"));
+        self::assertSame(["date_range_min" => 0], $this->builder->build("date", ["date_range_min" => "1970-01-01"])["rules"]);
     }
 
     #[DataProvider('displayProvider')]

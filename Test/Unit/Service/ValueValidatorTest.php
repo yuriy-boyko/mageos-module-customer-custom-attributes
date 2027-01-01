@@ -105,6 +105,16 @@ class ValueValidatorTest extends TestCase
         self::assertSame([ValueValidator::MSG_DATE_FORMAT], $this->messages($this->validator->validate('L', 'date', false, [], '2026-02-30')));
     }
 
+    public function testDateLimitOnTheFirstDayOfUnixTime(): void
+    {
+        // 1970-01-01 is stored as 0: a date, not a missing limit
+        self::assertSame([ValueValidator::MSG_DATE_MIN], $this->messages($this->validator->validate('L', 'date', false, ['date_range_min' => 0], '1969-12-31')));
+        self::assertSame([], $this->validator->validate('L', 'date', false, ['date_range_min' => 0], '1970-01-01'));
+        self::assertSame([ValueValidator::MSG_DATE_MAX], $this->messages($this->validator->validate('L', 'date', false, ['date_range_max' => 0], '1970-01-02')));
+        self::assertSame([], $this->validator->validate('L', 'date', false, ['date_range_max' => 0], '1970-01-01'));
+        self::assertSame([], $this->validator->validate('L', 'date', false, ['date_range_min' => null, 'date_range_max' => ''], '1969-12-31'));
+    }
+
     public function testSelectAcceptsOnlyKnownOptions(): void
     {
         self::assertSame([], $this->validator->validate('L', 'select', false, [], '225', ['225', '226']));

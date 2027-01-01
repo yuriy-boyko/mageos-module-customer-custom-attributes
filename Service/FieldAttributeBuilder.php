@@ -55,10 +55,11 @@ class FieldAttributeBuilder
                 $attributes['maxlength'] = (int) $rules['max_text_length'];
             }
         } elseif ($inputType === 'date') {
-            if ((int) ($rules['date_range_min'] ?? 0) !== 0) {
+            // a limit that is not set has no key; 0 is a date (1970-01-01)
+            if (is_numeric($rules['date_range_min'] ?? null)) {
                 $attributes['min'] = gmdate('Y-m-d', (int) $rules['date_range_min']);
             }
-            if ((int) ($rules['date_range_max'] ?? 0) !== 0) {
+            if (is_numeric($rules['date_range_max'] ?? null)) {
                 $attributes['max'] = gmdate('Y-m-d', (int) $rules['date_range_max']);
             }
         }

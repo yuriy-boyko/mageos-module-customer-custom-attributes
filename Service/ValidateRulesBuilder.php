@@ -263,7 +263,7 @@ class ValidateRulesBuilder
      */
     public function formatDate(mixed $timestamp): string
     {
-        if (!is_numeric($timestamp) || (int) $timestamp === 0) {
+        if (!is_numeric($timestamp)) { // 0 is a date: 1970-01-01
             return '';
         }
         return gmdate(self::DATE_FORMAT, (int) $timestamp);

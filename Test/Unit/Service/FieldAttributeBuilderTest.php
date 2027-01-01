@@ -63,5 +63,8 @@ class FieldAttributeBuilderTest extends TestCase
             $this->builder->build('date', false, ['date_range_min' => 1577836800, 'date_range_max' => 1924905600])
         );
         self::assertSame([], $this->builder->build('date', false, []));
+        // timestamp 0 is a date, not a missing one
+        self::assertSame(['min' => '1970-01-01'], $this->builder->build('date', false, ['date_range_min' => 0]));
+        self::assertSame(['max' => '1970-01-01'], $this->builder->build('date', false, ['date_range_max' => '0', 'date_range_min' => null]));
     }
 }

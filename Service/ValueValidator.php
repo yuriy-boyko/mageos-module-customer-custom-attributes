@@ -125,13 +125,14 @@ class ValueValidator
         $date = $m[1] . '-' . $m[2] . '-' . $m[3];
 
         $errors = [];
-        $min = (int) ($rules['date_range_min'] ?? 0);
-        $max = (int) ($rules['date_range_max'] ?? 0);
-        if ($min !== 0 && $date < gmdate('Y-m-d', $min)) {
-            $errors[] = $this->error(self::MSG_DATE_MIN, $label, gmdate('Y-m-d', $min));
+        // a limit that is not set has no key; 0 is a date (1970-01-01)
+        $min = $rules['date_range_min'] ?? null;
+        $max = $rules['date_range_max'] ?? null;
+        if (is_numeric($min) && $date < gmdate('Y-m-d', (int) $min)) {
+            $errors[] = $this->error(self::MSG_DATE_MIN, $label, gmdate('Y-m-d', (int) $min));
         }
-        if ($max !== 0 && $date > gmdate('Y-m-d', $max)) {
-            $errors[] = $this->error(self::MSG_DATE_MAX, $label, gmdate('Y-m-d', $max));
+        if (is_numeric($max) && $date > gmdate('Y-m-d', (int) $max)) {
+            $errors[] = $this->error(self::MSG_DATE_MAX, $label, gmdate('Y-m-d', (int) $max));
         }
         return $errors;
     }
