@@ -124,7 +124,7 @@ class RelationStorage
             'parent_attribute_id' => (int) $attributeIds[$rule['parent']],
             'option_value' => (string) $rule['option'],
             'dependent_attribute_id' => (int) $attributeIds[$rule['dependent']],
-        ], array_values($rules));
+        ], $rules);
 
         $connection->beginTransaction();
         try {
