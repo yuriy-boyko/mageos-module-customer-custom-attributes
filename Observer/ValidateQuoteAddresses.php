@@ -13,6 +13,7 @@ use MageOS\CustomerCustomAttributes\Model\QuoteAddressValueReader;
 use MageOS\CustomerCustomAttributes\Plugin\ConvertQuoteAddressToOrderAddress;
 use Magento\Framework\App\Area;
 use Magento\Framework\App\State;
+use Magento\Framework\DataObject;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Framework\Exception\LocalizedException;
@@ -107,7 +108,7 @@ class ValidateQuoteAddresses implements ObserverInterface
      */
     private function removeFromOrderAddress(mixed $orderAddress, string $code): void
     {
-        if (!is_object($orderAddress) || !method_exists($orderAddress, 'getData')) {
+        if (!$orderAddress instanceof DataObject) {
             return;
         }
         $carried = $orderAddress->getData(ConvertQuoteAddressToOrderAddress::DATA_KEY);

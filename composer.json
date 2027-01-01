@@ -27,7 +27,7 @@
         "psr/log": "^2 || ^3"
     },
     "suggest": {
-        "mage-os/module-customer-custom-attributes-hyva-checkout": "Hyvä Checkout integration: shows and hides the custom address attributes in the checkout address forms"
+        "mage-os/module-customer-custom-attributes-hyva-checkout": "Hyvä Checkout integration: customer attribute sections in the checkout, and custom address attributes that show and hide in the address forms"
     },
     "repositories": [
         {

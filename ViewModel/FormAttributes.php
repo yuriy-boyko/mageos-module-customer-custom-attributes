@@ -103,10 +103,10 @@ class FormAttributes implements ArgumentInterface
      * @param string $entityType
      * @param string $formCode
      * @param array<string,\Magento\Eav\Model\Entity\Attribute\AbstractAttribute> $userDefined
-     * @param object|null $entity
+     * @param CustomerInterface|AddressInterface|null $entity
      * @return list<Field>
      */
-    private function buildFields(string $entityType, string $formCode, array $userDefined, ?object $entity): array
+    private function buildFields(string $entityType, string $formCode, array $userDefined, CustomerInterface|AddressInterface|null $entity): array
     {
         $collection = $this->metadataDataProvider->loadAttributesCollection($entityType, $formCode);
 
@@ -171,13 +171,13 @@ class FormAttributes implements ArgumentInterface
      *
      * @param \Magento\Eav\Model\Entity\Attribute\AbstractAttribute $attribute
      * @param string $input
-     * @param object|null $entity
+     * @param CustomerInterface|AddressInterface|null $entity
      * @return string|list<string>
      */
     private function getValue(
         \Magento\Eav\Model\Entity\Attribute\AbstractAttribute $attribute,
         string $input,
-        ?object $entity
+        CustomerInterface|AddressInterface|null $entity
     ): string|array {
         $custom = $entity?->getCustomAttribute((string) $attribute->getAttributeCode());
         $raw = $custom !== null ? $custom->getValue() : ($entity?->getId() ? null : $attribute->getDefaultValue());

@@ -100,11 +100,11 @@ class RequiredFormWarningTest extends TestCase
     {
         $this->warn(true, ['customer_address_edit'], [], [], 'address');
         self::assertCount(1, $this->warnings);
-        self::assertStringContainsString('"Tax code" is required and in the address book form, but not in the Hyvä Checkout address forms', $this->warnings[0]);
+        self::assertStringContainsString('"Tax code" is required and in the address book form, but not in the checkout address forms', $this->warnings[0]);
 
         $this->warn(true, ['mageos_hyva_checkout'], [], [], 'address');
         self::assertCount(1, $this->warnings);
-        self::assertStringContainsString('"Tax code" is required and in the Hyvä Checkout address forms, but not in the address book form', $this->warnings[0]);
+        self::assertStringContainsString('"Tax code" is required and in the checkout address forms, but not in the address book form', $this->warnings[0]);
 
         $this->warn(true, ['customer_address_edit', 'mageos_hyva_checkout'], [], [], 'address');
         self::assertSame([], $this->warnings, 'in both forms');

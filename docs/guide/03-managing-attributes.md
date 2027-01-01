@@ -212,7 +212,7 @@ Warnings (the attribute is saved, but something will not work):
   whenever a customer is saved. A required attribute that is not in the registration form blocks new registrations; one that is not in the
   account edit form (or that the customer cannot change) blocks the account save of every customer without a value. Show it in those forms or
   make it optional. The per-website "required" setting counts.
-- **Required address attribute** missing from the Hyvä Checkout address forms or from the address book form (edit page).
+- **Required address attribute** missing from the checkout address forms or from the address book form (edit page).
 
 ## Editing and deleting
 

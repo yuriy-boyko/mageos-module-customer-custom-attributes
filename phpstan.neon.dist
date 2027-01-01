@@ -28,8 +28,15 @@ parameters:
         - '#Using nullsafe method call on non-nullable type#'
         - '#Constant BP not found#'
         - '#getAllOptions\(\) invoked with 1 parameter#'
-        # Magic getters and setters (DataObject, blocks, sessions, EAV models)
-        - '#Call to an undefined method [\w\\]+::(set|get|has|uns|add|can)\w*\(#'
+        # Magic getters and setters of Magento, by class: a call to a method that does not exist anywhere else is reported
+        - '#Call to an undefined method Magento\\Framework\\Data\\Form::setUseContainer\(\)#'
+        - '#Call to an undefined method Magento\\Framework\\Data\\Form\\Element\\(Fieldset|AbstractElement)::set(Disabled|Values|Class)\(\)#'
+        - '#Call to an undefined method MageOS\\CustomerCustomAttributes\\Block\\Adminhtml\\Attribute\\(Grid|Edit\\Tabs)::set(Id|Title)\(\)#'
+        - '#Call to an undefined method Magento\\Backend\\Model\\Session::((get|set)AttributeData|setData)\(\)#'
+        - '#Call to an undefined method Magento\\Customer\\Model\\Attribute::getFrontendLabel\(\)#'
+        - '#Call to an undefined method Magento\\Sales\\Block\\Adminhtml\\Order\\Create\\Form\\Address::getAddress\(\)#'
+        # Core documents getMassactionBlock() as returning the grid itself; it returns the mass action block
+        - '#Call to an undefined method MageOS\\CustomerCustomAttributes\\Block\\Adminhtml\\Attribute\\Grid::(setFormFieldName|addItem)\(\)#'
         - '#Cannot call method \w+\(\) on (bool\|)?Magento\\Framework\\View\\Element\\AbstractBlock(\|true)?#'
         - '#Parameter \#\d \$\w+ of method .* expects (string|array\|string\|null), (array<.*>|int) given#'
         # Grid::_prepareMassaction follows the legacy core signature; defensive checks on loosely typed core values

@@ -108,8 +108,8 @@ Then create a field under **Stores > Attributes > Customer Attributes** or **Cus
 ## Goal
 
 Let a store admin define custom customer and customer address attributes, show them in Hyvä Theme and Hyvä Checkout
-forms, and keep their values through quote, order and address book. No runtime schema changes, and no dependency on
-Knockout or RequireJS on the storefront.
+forms, and keep their values through quote, order and address book. No runtime schema changes. The Hyvä storefront needs no
+Knockout or RequireJS; they are used only on Luma, whose checkout is built with them.
 
 ## Admin
 
@@ -245,7 +245,7 @@ Luma (Magento/luma, Magento/blank and themes based on them) shows the same field
 
 - Attribute **definitions** are core EAV attributes (`customer`, `customer_address`), so core, GraphQL and other
   modules see them. Which form shows an attribute is the core `customer_form_attribute` mapping
-  (Hyvä Checkout reads the `customer_register_address` form).
+  (the address forms of both checkouts use the module's own form code `mageos_hyva_checkout`).
 - Customer and address **values** use the core EAV value tables.
 - **Quote and order values** are stored in fixed-schema value tables (one row per parent and attribute), declared in
   `etc/db_schema.xml`. No column is ever added or dropped at runtime.

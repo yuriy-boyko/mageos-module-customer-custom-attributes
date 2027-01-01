@@ -46,7 +46,7 @@ Magento checks every **required** attribute of the address book form on the addr
 address attribute is required and ticked for **Address Book (Customer Account)**, but not for **Checkout Address Forms**, nobody can
 fill it at the checkout and **no order can be placed** ("X" is a required value). The module keeps this behaviour of Magento and warns
 you instead: the attribute's edit page shows a warning when the attribute is required (for the store or for one website), is in the
-address book form and is not in the Hyvä Checkout address forms. Add the attribute to **Checkout Address Forms** or make it
+address book form and is not in the checkout address forms. Add the attribute to **Checkout Address Forms** or make it
 optional.
 
 ## Saved addresses that lack a required value

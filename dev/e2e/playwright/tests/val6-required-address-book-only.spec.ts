@@ -12,7 +12,7 @@ import { adminOpen, benchCommand, chooseShippingAndPayment, expect, field, fillC
  * Fixture: e2e_a_warn is an optional address attribute in all storefront forms; the tests change it and put it back.
  */
 const ALL_FORMS = 'customer_address_edit,customer_register_address,mageos_hyva_checkout,mageos_address_text';
-const WARNING = /is required and in the address book form, but not in the Hyvä Checkout address forms/;
+const WARNING = /is required and in the address book form, but not in the checkout address forms/;
 
 const setState = (required: boolean, forms: string) =>
     benchCommand('E2E_FIXTURE_CMD', ['set-attribute', 'e2e_a_warn', `required=${required ? 1 : 0}`, `forms=${forms}`]);
@@ -36,7 +36,7 @@ test('the admin warns when an attribute is required and only in the address book
     await openAttribute(page, 'e2e_a_warn');
     await expect(page.locator('.message-warning').filter({ hasText: WARNING })).toBeVisible();
 
-    // also in the Hyvä Checkout address forms: no warning
+    // also in the checkout address forms: no warning
     setState(true, 'customer_address_edit,mageos_hyva_checkout');
     await openAttribute(page, 'e2e_a_warn');
     await expect(page.locator('.message-warning').filter({ hasText: WARNING })).toHaveCount(0);
@@ -47,7 +47,7 @@ test('the admin warns when an attribute is required and only in the address book
     await expect(page.locator('.message-warning').filter({ hasText: WARNING })).toHaveCount(0);
 });
 
-test('such an attribute blocks the checkout until it is added to the Hyvä Checkout address forms', { tag: ['@VAL6'] }, async ({ page, magewire }) => {
+test('such an attribute blocks the checkout until it is added to the checkout address forms', { tag: ['@VAL6'] }, async ({ page, magewire }) => {
     setState(true, 'customer_address_edit');
     await openCheckoutAsGuest(page);
     await expect(page.locator('[name="e2e_a_warn"]')).toHaveCount(0);
@@ -59,7 +59,7 @@ test('such an attribute blocks the checkout until it is added to the Hyvä Check
     await expect(page.getByText(/"E2E Address Warn" is a required value/).first()).toBeVisible();
     await expect(page).toHaveURL(/\/checkout\/?$/);
 
-    // the fix the warning asks for: add it to the Hyvä Checkout address forms, then fill it
+    // the fix the warning asks for: add it to the checkout address forms, then fill it
     setState(true, 'customer_address_edit,mageos_hyva_checkout');
     await openCheckoutAsGuest(page);
     await expect(field(page, 'e2e_a_warn')).toBeVisible();

@@ -17,7 +17,7 @@ use Magento\Framework\Message\ManagerInterface;
 
 /**
  * Warns in the admin about a required attribute that a form cannot fill:
- *  - an address attribute in the address book form but not in the Hyvä Checkout address forms (core would block every order), or the
+ *  - an address attribute in the address book form but not in the checkout address forms (core would block every order), or the
  *    other way round (a saved address cannot be completed in the account);
  *  - a customer attribute that is not in the registration or the account edit form, or that the customer cannot change: core checks every
  *    required customer attribute on each customer save, so registrations or account saves of customers without a value fail.
@@ -69,7 +69,7 @@ class RequiredFormWarning
         $label = is_array($label) ? (string) reset($label) : (string) $label;
         if ($this->check->onlyInCheckout($required, $forms)) {
             $this->messageManager->addWarningMessage(__(
-                'The attribute "%1" is required and in the Hyvä Checkout address forms, but not in the address book form. A saved address without a value for it cannot be completed in the customer account: the customer has to type a new address at the checkout. Add it to "Address Book (Customer Account)" so that customers can complete their saved addresses.',
+                'The attribute "%1" is required and in the checkout address forms, but not in the address book form. A saved address without a value for it cannot be completed in the customer account: the customer has to type a new address at the checkout. Add it to "Address Book (Customer Account)" so that customers can complete their saved addresses.',
                 $label !== '' ? $label : $attribute->getAttributeCode()
             ));
             return;
@@ -78,7 +78,7 @@ class RequiredFormWarning
             return;
         }
         $this->messageManager->addWarningMessage(__(
-            'The attribute "%1" is required and in the address book form, but not in the Hyvä Checkout address forms. Magento checks every required attribute of the address book form at the checkout, so no order can be placed until you add the attribute to "Checkout Address Forms" or make it optional.',
+            'The attribute "%1" is required and in the address book form, but not in the checkout address forms. Magento checks every required attribute of the address book form at the checkout, so no order can be placed until you add the attribute to "Checkout Address Forms" or make it optional.',
             $label !== '' ? $label : $attribute->getAttributeCode()
         ));
     }

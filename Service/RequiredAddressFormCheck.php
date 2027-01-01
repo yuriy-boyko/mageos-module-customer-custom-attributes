@@ -9,7 +9,7 @@ namespace MageOS\CustomerCustomAttributes\Service;
 
 /**
  * Magento validates every required attribute of the address book form ("customer_address_edit") on the address of the quote at the
- * checkout. An address attribute that is required and in the address book form, but not in the Hyvä Checkout address forms, can never
+ * checkout. An address attribute that is required and in the address book form, but not in the checkout address forms, can never
  * be filled at the checkout, so no order can be placed. This tells when that is the case, so the admin can warn about it.
  *
  * Pure PHP, no Magento imports.
@@ -50,7 +50,7 @@ class RequiredAddressFormCheck
     }
 
     /**
-     * A required attribute that is in the Hyvä Checkout address forms but not in the address book form: a saved address without a value for it cannot be completed in the customer account, only by typing a new address at the checkout.
+     * A required attribute that is in the checkout address forms but not in the address book form: a saved address without a value for it cannot be completed in the customer account, only by typing a new address at the checkout.
      *
      * @param bool $required
      * @param string[] $forms
