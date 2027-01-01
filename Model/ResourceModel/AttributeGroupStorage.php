@@ -45,6 +45,9 @@ class AttributeGroupStorage
     /**
      * Replace the customer groups of an attribute.
      *
+     * Only the differences are written: deleting rows that are not there locks the gap in
+     * the table, and two saves at the same moment would then block each other.
+     *
      * @param int $attributeId
      * @param int[] $groupIds replaces the stored list; empty removes the restriction
      */
@@ -53,15 +56,24 @@ class AttributeGroupStorage
         $connection = $this->resource->getConnection();
         $table = $this->resource->getTableName(self::TABLE);
         $groupIds = array_values(array_unique(array_map('intval', $groupIds)));
+        $stored = $this->load($attributeId);
+        $removed = array_values(array_diff($stored, $groupIds));
+        $added = array_values(array_diff($groupIds, $stored));
+        if ($removed === [] && $added === []) {
+            return;
+        }
 
         $connection->beginTransaction();
         try {
-            $connection->delete($table, ['attribute_id = ?' => $attributeId]);
-            if ($groupIds !== []) {
-                $connection->insertMultiple($table, array_map(
+            if ($removed !== []) {
+                $connection->delete($table, ['attribute_id = ?' => $attributeId, 'customer_group_id IN (?)' => $removed]);
+            }
+            if ($added !== []) {
+                // on duplicate: another save may have added the same group since the list was read
+                $connection->insertOnDuplicate($table, array_map(
                     static fn (int $groupId): array => ['attribute_id' => $attributeId, 'customer_group_id' => $groupId],
-                    $groupIds
-                ));
+                    $added
+                ), ['customer_group_id']);
             }
             $connection->commit();
         } catch (\Throwable $e) {

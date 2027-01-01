@@ -16,8 +16,12 @@ For what the module does, see the [user guide](docs/guide/README.md).
   enabled: they were refused for a required attribute the customer never saw, or lost the account value. They now take the account value
   for everything that was not typed in the checkout. Update the companion module too: it reports the orders placed by Hyvä Checkout.
 - A date limit of 1970-01-01 was treated as not set.
+- Saving an attribute or a relation deleted and wrote again all its customer groups or rules, so saves at the same moment could fail with
+  a database deadlock. Only the differences are written.
+- The warnings about a required address attribute named only Hyvä Checkout; the same form is used by the Luma checkout.
 
 ### Changed
+- PHPStan ignores Magento's magic methods by class, not for every class.
 - The attribute screen refuses "Customer Cannot Change This Value" together with "Hyvä Checkout" in Show in Forms. An attribute saved
   earlier with both keeps working (the checkout leaves it out) and must be corrected the next time it is saved.
 - `Model\Checkout\CheckoutSections::hasSections()` is replaced by `isPlacedFromSections()` and `mayHaveValues()`. The source interface for

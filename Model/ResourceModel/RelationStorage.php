@@ -104,6 +104,9 @@ class RelationStorage
     /**
      * Store a relation and replace its rules.
      *
+     * The stored rules are kept up to the first difference (the order of the rules is the order
+     * of their rows), so an unchanged relation writes no rule and an added rule is one insert.
+     *
      * @param int|null $relationId
      * @param string $name
      * @param string $entity
@@ -117,22 +120,24 @@ class RelationStorage
         $relationTable = $this->resource->getTableName('mageos_cca_relation');
         $detailTable = $this->resource->getTableName('mageos_cca_relation_detail');
 
+        $rows = array_map(static fn (array $rule): array => [
+            'parent_attribute_id' => (int) $attributeIds[$rule['parent']],
+            'option_value' => (string) $rule['option'],
+            'dependent_attribute_id' => (int) $attributeIds[$rule['dependent']],
+        ], array_values($rules));
+
         $connection->beginTransaction();
         try {
             if ($relationId) {
+                // locks the relation, so a second save of it waits here and then reads the rules of the first
                 $connection->update($relationTable, ['name' => $name], ['relation_id = ?' => $relationId]);
-                $connection->delete($detailTable, ['relation_id = ?' => $relationId]);
+                $rows = $this->keepUnchanged($relationId, $rows);
             } else {
                 $connection->insert($relationTable, ['name' => $name, 'entity_type' => $entity]);
                 $relationId = (int) $connection->lastInsertId($relationTable);
             }
-            foreach ($rules as $rule) {
-                $connection->insert($detailTable, [
-                    'relation_id' => $relationId,
-                    'parent_attribute_id' => $attributeIds[$rule['parent']],
-                    'option_value' => $rule['option'],
-                    'dependent_attribute_id' => $attributeIds[$rule['dependent']],
-                ]);
+            foreach ($rows as $row) {
+                $connection->insert($detailTable, ['relation_id' => $relationId] + $row);
             }
             $connection->commit();
         } catch (\Throwable $e) {
@@ -140,6 +145,41 @@ class RelationStorage
             throw $e;
         }
         return (int) $relationId;
+    }
+
+    /**
+     * Keep the stored rules that are the same as the new ones, from the first rule on, and delete the other stored rules.
+     *
+     * @param int $relationId
+     * @param list<array{parent_attribute_id:int,option_value:string,dependent_attribute_id:int}> $rows the new rules
+     * @return list<array{parent_attribute_id:int,option_value:string,dependent_attribute_id:int}> the rules to insert
+     */
+    private function keepUnchanged(int $relationId, array $rows): array
+    {
+        $connection = $this->resource->getConnection();
+        $table = $this->resource->getTableName('mageos_cca_relation_detail');
+        $stored = $connection->fetchAll(
+            $connection->select()
+                ->from($table, ['detail_id', 'parent_attribute_id', 'option_value', 'dependent_attribute_id'])
+                ->where('relation_id = ?', $relationId)
+                ->order('detail_id ASC')
+        );
+        $kept = 0;
+        foreach ($stored as $index => $row) {
+            $same = isset($rows[$index])
+                && (int) $row['parent_attribute_id'] === $rows[$index]['parent_attribute_id']
+                && (string) $row['option_value'] === $rows[$index]['option_value']
+                && (int) $row['dependent_attribute_id'] === $rows[$index]['dependent_attribute_id'];
+            if (!$same) {
+                break;
+            }
+            $kept++;
+        }
+        $outdated = array_map('intval', array_column(array_slice($stored, $kept), 'detail_id'));
+        if ($outdated !== []) {
+            $connection->delete($table, ['detail_id IN (?)' => $outdated]);
+        }
+        return array_slice($rows, $kept);
     }
 
     /**

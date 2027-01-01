@@ -53,7 +53,8 @@ changes were not all repeated. Failures found were in the test tooling: a static
 visitor on product pages with Stripe (a REST or Magewire reply without a session replaces the one holding the cart; the
 checkout helpers now get a session first). `Test/Integration` holds four tests of the way from the cart to the order (values kept after the attribute is deleted, a
 required value, an attribute outside the checkout, saved address and account values); CI runs them on Mage-OS. They passed here
-on Magento 2.4.9 with the third-party modules switched off in the test installation.
+on Magento 2.4.9 with the third-party modules switched off in the test installation. `StorageTest` covers the customer groups of an
+attribute and the rules of a relation in the real tables; three processes saving at once gave no deadlock.
 
 After the `(string)` casts in the admin controllers and the attribute edit block, the admin and ACL browser specs were run again
 (48 browser tests, 75 API checks and 21 database checks, no failures).
