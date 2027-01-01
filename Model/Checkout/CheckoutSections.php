@@ -14,13 +14,16 @@ use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Quote\Model\Quote;
 
 /**
- * Whether an order is placed from a storefront checkout that shows the customer attribute sections. Only then the values typed
- * there go on the order (and, for "Also Save to Customer Account", on the account) and the required flag and rules of those
- * attributes are enforced when the order is placed; any other order (admin, REST, GraphQL, a script, a checkout without the
- * sections) takes the account values.
+ * What an order has to do with the customer attribute sections of a storefront checkout. Two questions:
+ *  - isPlacedFromSections(): the order is being placed by the checkout that shows the sections. What the customer left there counts,
+ *    an empty field too, and the required flag and rules are enforced.
+ *  - mayHaveValues(): values typed in the sections may be on the cart, but the order can come from elsewhere: PayPal Express started
+ *    from the checkout or from the cart, a website with another checkout. The typed values count, nothing is asked that the customer
+ *    may not have seen, and the account value fills the rest.
+ * Any other order (admin, REST, GraphQL, a script) takes the account values.
  *
- * Hyvä Checkout shows them with the companion module, in the storefront area. Another checkout adds a source in etc/di.xml
- * (argument "sources", CheckoutSectionsSourceInterface), e.g. one that places the order through GraphQL.
+ * The sources (argument "sources" in etc/di.xml, CheckoutSectionsSourceInterface) know which checkout places an order: the companion
+ * module adds one for Hyvä Checkout, the integration module of another checkout its own.
  */
 class CheckoutSections
 {
@@ -42,22 +45,31 @@ class CheckoutSections
     }
 
     /**
-     * Whether the order of this quote comes from a checkout with customer attribute sections.
+     * Whether the order of this quote is being placed by a checkout that shows the customer attribute sections.
      *
      * @param Quote $quote
      * @return bool
      */
-    public function hasSections(Quote $quote): bool
+    public function isPlacedFromSections(Quote $quote): bool
     {
-        if ($this->isStorefront() && $this->moduleManager->isEnabled(self::HYVA_CHECKOUT_MODULE)) {
-            return true;
-        }
         foreach ($this->sources as $source) {
             if ($source instanceof CheckoutSectionsSourceInterface && $source->hasSections($quote)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * Whether values typed in the customer attribute sections can be on this quote.
+     *
+     * @param Quote $quote
+     * @return bool
+     */
+    public function mayHaveValues(Quote $quote): bool
+    {
+        return $this->isPlacedFromSections($quote)
+            || ($this->isStorefront() && $this->moduleManager->isEnabled(self::HYVA_CHECKOUT_MODULE));
     }
 
     /**

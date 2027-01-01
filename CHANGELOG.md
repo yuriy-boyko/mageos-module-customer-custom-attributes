@@ -7,6 +7,23 @@ For what the module does, see the [user guide](docs/guide/README.md).
 
 ## [Unreleased]
 
+### Fixed
+- A customer attribute with "Customer Cannot Change This Value" that is also ticked for the checkout: when it was required, no order
+  could be placed (the field is never shown); a value sent by hand reached the order; without prefill the order did not get the account
+  value. Such an attribute is not part of the checkout sections any more and the order takes the account value. A dependency rule whose
+  parent is such an attribute has no effect in the checkout, as in the account forms.
+- Storefront orders that Hyvä Checkout does not place (PayPal Express, a website with the Luma checkout) while the companion module is
+  enabled: they were refused for a required attribute the customer never saw, or lost the account value. They now take the account value
+  for everything that was not typed in the checkout. Update the companion module too: it reports the orders placed by Hyvä Checkout.
+- A date limit of 1970-01-01 was treated as not set.
+
+### Changed
+- The attribute screen refuses "Customer Cannot Change This Value" together with "Hyvä Checkout" in Show in Forms. An attribute saved
+  earlier with both keeps working (the checkout leaves it out) and must be corrected the next time it is saved.
+- `Model\Checkout\CheckoutSections::hasSections()` is replaced by `isPlacedFromSections()` and `mayHaveValues()`. The source interface for
+  other checkouts (`CheckoutSectionsSourceInterface`) is unchanged.
+- CI: the Mage-OS checks use github-actions-magento2 10.0.1, which accepts the Predis 2.x advisories that stopped the installation.
+
 ## [0.1.3] - 2026-12-14
 
 ### Added

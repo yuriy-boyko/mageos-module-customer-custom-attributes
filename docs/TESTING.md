@@ -434,6 +434,8 @@ multi-step (default) and the mobile checkout were tested; the sections use the c
 | CCO20 | Rule across positions on the multi-step variant (several steps) and mobile (three steps) | show/hide and order values correct | ✅ · automated: playwright/tests/cco-steps-rules.spec.ts |
 | CCO21 | Rapid toggling of a parent | ends in the right state (a late response may flicker) | ✅ · automated: playwright/tests/cco-steps-rules.spec.ts |
 | CCO18 | Strict CSP and console on every checkout test | no errors | ✅ no console or CSP errors across the one-page, mobile and Italy checkouts of this run · automated: playwright/tests/rob-console-csp.spec.ts |
+| CCO23 | "Customer Cannot Change This Value" on an attribute ticked for the checkout (also required) | the attribute screen refuses the combination; for an attribute that has both already: no field; the order is not blocked; a value sent by hand is not accepted; the order takes the account value | ✅ automated: playwright/tests/cco23-orders-outside-the-sections.spec.ts; unit SettingConflictsTest; adapter tests CustomerCheckoutAttributesTest, FormProcessorValidationTest |
+| CCO24 | Storefront order not placed by Hyvä Checkout while the companion is enabled (PayPal Express, Luma website; core's `checkout/onepage/saveOrder` stands in) | not refused for an empty required field; typed values kept; account value for the rest | ✅ automated: playwright/tests/cco23-orders-outside-the-sections.spec.ts; adapter tests QuoteSubmitBeforeTest, CheckoutSectionsTest, companion MarkHyvaCheckoutOrderTest |
 
 ### REL. Relation warnings
 | ID | Test | Expected | Status |

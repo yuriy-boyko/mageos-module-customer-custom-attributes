@@ -46,21 +46,35 @@ class CheckoutSectionsTest extends TestCase
         return (new \ReflectionClass(Quote::class))->newInstanceWithoutConstructor();
     }
 
-    public function testHyvaCheckoutWithTheCompanionInTheStorefront(): void
+    public function testValuesCanBeOnTheCartInTheStorefrontWithTheCompanion(): void
     {
-        self::assertTrue($this->sections(Area::AREA_FRONTEND, true)->hasSections($this->quote()));
-        self::assertFalse($this->sections(Area::AREA_FRONTEND, false)->hasSections($this->quote()), 'no companion');
+        self::assertTrue($this->sections(Area::AREA_FRONTEND, true)->mayHaveValues($this->quote()));
+        self::assertFalse($this->sections(Area::AREA_FRONTEND, false)->mayHaveValues($this->quote()), 'no companion');
         foreach ([Area::AREA_ADMINHTML, Area::AREA_WEBAPI_REST, 'graphql', null] as $area) {
-            self::assertFalse($this->sections($area, true)->hasSections($this->quote()), (string) $area);
+            self::assertFalse($this->sections($area, true)->mayHaveValues($this->quote()), (string) $area);
         }
+    }
+
+    public function testTheEnabledCompanionAloneDoesNotMakeItAnOrderOfTheSections(): void
+    {
+        // PayPal Express, or a website with the Luma checkout: storefront, companion enabled, not placed by Hyvä Checkout
+        self::assertFalse($this->sections(Area::AREA_FRONTEND, true)->isPlacedFromSections($this->quote()));
+        self::assertFalse($this->sections(Area::AREA_FRONTEND, true, ['hyva' => $this->source(false)])->isPlacedFromSections($this->quote()));
+        self::assertTrue($this->sections(Area::AREA_FRONTEND, true, ['hyva' => $this->source(true)])->isPlacedFromSections($this->quote()));
     }
 
     public function testAnotherCheckoutDecidesForItsOrders(): void
     {
-        self::assertTrue($this->sections('graphql', false, ['other' => $this->source(true)])->hasSections($this->quote()));
-        self::assertFalse($this->sections('graphql', false, ['other' => $this->source(false)])->hasSections($this->quote()));
+        $with = $this->sections('graphql', false, ['first' => $this->source(false), 'other' => $this->source(true)]);
+        self::assertTrue($with->isPlacedFromSections($this->quote()));
+        self::assertTrue($with->mayHaveValues($this->quote()));
+
+        $without = $this->sections('graphql', false, ['other' => $this->source(false)]);
+        self::assertFalse($without->isPlacedFromSections($this->quote()));
+        self::assertFalse($without->mayHaveValues($this->quote()));
+
         self::assertFalse(
-            $this->sections('graphql', false, ['wrong' => new \stdClass()])->hasSections($this->quote()),
+            $this->sections('graphql', false, ['wrong' => new \stdClass()])->isPlacedFromSections($this->quote()),
             'an object that is not a source is ignored'
         );
     }

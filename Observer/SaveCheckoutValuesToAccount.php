@@ -67,7 +67,7 @@ class SaveCheckoutValuesToAccount implements ObserverInterface
     {
         $quote = $observer->getEvent()->getQuote();
         $customerId = $quote ? (int) $quote->getCustomerId() : 0;
-        if ($customerId <= 0 || !$this->checkoutSections->hasSections($quote)) {
+        if ($customerId <= 0 || !$this->checkoutSections->mayHaveValues($quote)) {
             return; // guests, the admin order create page and checkouts without the sections are not covered
         }
         try {

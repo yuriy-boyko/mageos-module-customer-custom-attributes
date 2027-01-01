@@ -534,7 +534,7 @@ export async function sendMagewireValue(page: Page, position: string, code: stri
         const id = root && root.getAttribute('wire:id');
         // Magewire 3 (Hyvä Checkout 3) has $set on window.Livewire; Magewire 1 has set on window.Magewire (Checkout 3 keeps it only
         // while Hyva_CheckoutV1bc is enabled)
-        type Wire = { set?(property: string, value: string): void; $set?(property: string, value: string): void };
+        type Wire = { set?(property: string, value: string, defer?: boolean): void; call?(method: string): void; $set?(property: string, value: string): void };
         const globals = window as unknown as { Livewire?: { find(id: string): Wire }; Magewire?: { find(id: string): Wire } };
         const api = globals.Livewire?.find ? globals.Livewire : globals.Magewire;
         const wire = id && api ? api.find(id) : null;
@@ -544,7 +544,10 @@ export async function sendMagewireValue(page: Page, position: string, code: stri
         if (wire.$set) {
             wire.$set(`values.${code}`, value);
         } else {
-            wire.set!(`values.${code}`, value);
+            // A plain set() on Magewire 1 writes the property without the update hooks that store the value. A deferred one is sent as
+            // the input of a field is, with the next request.
+            wire.set!(`values.${code}`, value, true);
+            wire.call!('$refresh');
         }
     }, { position, code, value });
 }

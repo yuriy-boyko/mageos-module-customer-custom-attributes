@@ -82,9 +82,13 @@ are stable when the attribute changes later.
 ## Other checkouts
 
 The values typed in the customer attribute sections go on the order, and their required flag and rules are enforced, only when the
-order comes from a checkout that shows the sections. Every other order (admin, REST, GraphQL, a script) takes the values of the
-customer account. `MageOS\CustomerCustomAttributes\Model\Checkout\CheckoutSections` makes this decision: by default Hyvä Checkout
-with the companion module, in the storefront area.
+order is placed by a checkout that shows the sections. Every other order (admin, REST, GraphQL, a script) takes the values of the
+customer account. `MageOS\CustomerCustomAttributes\Model\Checkout\CheckoutSections` makes this decision; the companion module adds the
+source for Hyvä Checkout.
+
+A storefront order that is placed elsewhere while the companion module is enabled (PayPal Express, a website with the Luma checkout)
+keeps what the customer typed in the sections, if anything, and takes the account value for the rest. Typed values are still checked;
+an empty required field does not stop the order.
 
 The integration module of another checkout stores the values the way the companion does
 (`Model\Checkout\CustomerCheckoutAttributes::saveValues()` for customer attributes, custom attributes of the quote addresses for

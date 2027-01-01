@@ -11,6 +11,7 @@ use MageOS\CustomerCustomAttributes\Model\CustomerAttributeProvider;
 use MageOS\CustomerCustomAttributes\Model\Dependency\VisibilityService;
 use MageOS\CustomerCustomAttributes\Model\OptionLabels;
 use MageOS\CustomerCustomAttributes\Model\ResourceModel\QuoteValueStorage;
+use MageOS\CustomerCustomAttributes\Service\AdminOnlyAccess;
 use MageOS\CustomerCustomAttributes\Service\CheckoutPositions;
 use MageOS\CustomerCustomAttributes\Service\EntityDefinitions;
 use MageOS\CustomerCustomAttributes\Service\ValidateRulesBuilder;
@@ -64,6 +65,7 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
      * @param OptionLabels $optionLabels
      * @param CustomerRepositoryInterface $customerRepository
      * @param CheckoutPositions $positions
+     * @param AdminOnlyAccess $adminOnly
      */
     public function __construct(
         private readonly FormAttributes $formAttributes,
@@ -76,12 +78,15 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
         private readonly ValueValidator $validator,
         private readonly OptionLabels $optionLabels,
         private readonly CustomerRepositoryInterface $customerRepository,
-        private readonly CheckoutPositions $positions
+        private readonly CheckoutPositions $positions,
+        private readonly AdminOnlyAccess $adminOnly
     ) {
     }
 
     /**
-     * Codes of the attributes shown in the checkout (assigned to the checkout form and enabled for the current website).
+     * Codes of the attributes shown in the checkout (assigned to the checkout form and enabled for the current website). An attribute
+     * the customer cannot change is never one of them: no field is printed for it, so nothing is asked, checked or accepted here and
+     * the order takes the account value.
      *
      * @return string[]
      */
@@ -96,7 +101,9 @@ class CustomerCheckoutAttributes implements ResetAfterRequestInterface
             );
             foreach ($collection->getItems() as $item) {
                 $code = (string) $item->getAttributeCode();
-                if ((int) $item->getIsVisible() && isset($user[$code])) {
+                if ((int) $item->getIsVisible() && isset($user[$code])
+                    && !$this->adminOnly->isAdminOnly((array) $user[$code]->getValidateRules())
+                ) {
                     $this->codes[] = $code;
                 }
             }

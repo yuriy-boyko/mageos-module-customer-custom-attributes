@@ -111,6 +111,17 @@ class FormProcessorValidationTest extends TestCase
         self::assertArrayNotHasKey('is_user_defined', $result['data'], 'an edit does not set the creation data');
     }
 
+    public function testACustomerAttributeTheCustomerCannotChangeIsRefusedInTheCheckout(): void
+    {
+        $post = ['admin_only' => '1', 'used_in_forms' => ['mageos_hyva_checkout']];
+
+        $errors = $this->process($post)['errors'];
+        self::assertCount(1, $errors);
+        self::assertStringContainsString('cannot be shown in the checkout', $errors[0]);
+        self::assertSame([], $this->process(['admin_only' => '0'] + $post)['errors']);
+        self::assertSame([], $this->process(['used_in_forms' => ['adminhtml_customer']] + $post)['errors']);
+    }
+
     public function testAnEditKeepsTheStoredForms(): void
     {
         $this->process([], ['forms' => ['adminhtml_customer', 'checkout_register']]);

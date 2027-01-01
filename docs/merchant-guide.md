@@ -250,7 +250,7 @@ On the Storefront Properties tab of a customer field you also find:
 - **Show in Emails**: list the answer in the New Order, Invoice, Shipment or Credit Memo emails, in an "Additional
   Information" section.
 - **Customer Cannot Change This Value**: for internal values (a price level, a customer number from your ERP). The customer
-  never sees the field; your staff and connected systems can still change it.
+  never sees the field; your staff and connected systems can still change it. It cannot be shown in the checkout.
 
 Address answers ticked for **Address Text** are printed with the address in emails and PDFs as well.
 

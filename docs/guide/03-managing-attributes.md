@@ -203,7 +203,7 @@ Saving checks, before anything is stored: a label is present, the code format an
 valid input type, a whole-number sort order, unique option values, consistent length and date ranges, that a dropdown has options and
 that the options belong to the attribute (a page left open while another admin changed the options must be reloaded). For customer
 attributes it also refuses settings that cannot work together: "Customer Cannot Change This Value" with "Values Required" in the
-registration or account forms, with "Also Save to Customer Account" or with "Show in Emails"; "Also Save to Customer Account" without
+registration or account forms, with "Hyvä Checkout" in Show in Forms, with "Also Save to Customer Account" or with "Show in Emails"; "Also Save to Customer Account" without
 "Hyvä Checkout" in Show in Forms; "Show in Emails" with "Save on Orders" off. The same checks run by AJAX when you click Save.
 
 Warnings (the attribute is saved, but something will not work):

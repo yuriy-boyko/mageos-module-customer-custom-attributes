@@ -118,9 +118,8 @@ that become required after addresses exist.
     ignored, the order taking the account value, "Also Save to Customer Account" filling the account the first time).
   - Small options next to core's behaviour, not scheduled: a clearer message than core's and a link back to the checkout after saving
     Account Information; showing a checkout field to guests only.
-- **Validate only the checkout sections that were shown.** Required customer attributes are checked at order placement whenever the
-  companion module is enabled. A custom checkout layout that removes a section (while the companion stays enabled) still has that
-  section's required attributes checked, so the order is refused without a field to fill in. Tracking which sections rendered would
+- **Validate only the checkout sections that were shown.** Required customer attributes are checked when Hyvä Checkout places the
+  order. A custom checkout layout that removes a section (while the companion stays enabled) still has that section's required attributes checked, so the order is refused without a field to fill in. Tracking which sections rendered would
   close it.
 - **PHPStan in the companion's CI.** The companion has `phpstan.neon.dist`, but public CI cannot install Hyvä Checkout; stubs for the
   few Hyvä interfaces it uses would let CI catch signature changes between Checkout releases.

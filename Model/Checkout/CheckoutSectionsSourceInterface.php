@@ -10,8 +10,8 @@ namespace MageOS\CustomerCustomAttributes\Model\Checkout;
 use Magento\Quote\Model\Quote;
 
 /**
- * A storefront checkout, other than Hyvä Checkout with the companion module, that shows the customer attribute sections.
- * Its integration module declares an implementation in etc/di.xml (argument "sources" of CheckoutSections).
+ * A storefront checkout that shows the customer attribute sections (the companion module has the one of
+ * Hyvä Checkout). Its integration module declares an implementation in etc/di.xml (argument "sources" of CheckoutSections).
  */
 interface CheckoutSectionsSourceInterface
 {

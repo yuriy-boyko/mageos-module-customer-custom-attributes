@@ -27,9 +27,10 @@ use Magento\Framework\Exception\NoSuchEntityException;
  * Event sales_model_service_quote_submit_before: reads the customer's attribute values at the moment the order is placed
  * and puts them on the new order as snapshot rows (saved by OrderSaveAfter). Values typed into the admin order create
  * form win over the stored customer values. Attributes shown in the checkout (ticked for "Hyvä Checkout") take their value
- * from what the customer typed there (kept on the quote, guests included) and never from the customer account; in the
- * storefront their required flag and rules are enforced here, as long as the order comes from a checkout that shows their
- * sections (Model\Checkout\CheckoutSections: Hyvä Checkout with the companion module, or another checkout's integration).
+ * from what the customer typed there (kept on the quote, guests included). When the checkout with their sections places the
+ * order (Model\Checkout\CheckoutSections: Hyvä Checkout with the companion module, or another checkout's integration), an empty
+ * field stays empty and the required flag and rules are enforced here; a storefront order placed elsewhere (PayPal Express, a
+ * checkout without the sections) takes the account value for what was not typed.
  * Other attributes have no value for guests. The quote's customer_<code>
  * data is read in the admin area only. An attribute whose
  * "Save on Orders" setting is off leaves no row.
@@ -81,9 +82,12 @@ class QuoteSubmitBefore implements ObserverInterface
         if ($attributes === [] || ($customerId <= 0 && $checkoutCodes === [])) {
             return;
         }
-        $typedInCheckout = $this->checkoutSections->hasSections($quote);
-        if ($checkoutCodes !== [] && $typedInCheckout) {
-            $messages = $this->checkoutAttributes->validate($quote);
+        $fromSections = $checkoutCodes !== [] && $this->checkoutSections->isPlacedFromSections($quote);
+        $typed = $checkoutCodes !== [] && $this->checkoutSections->mayHaveValues($quote) ? $this->checkoutAttributes->getOrderValues($quote) : [];
+        if ($fromSections || $typed !== []) {
+            // Placed from the sections: everything they ask for is checked. Placed elsewhere (PayPal Express): only what was typed, the
+            // customer may never have seen the other fields.
+            $messages = $this->checkoutAttributes->validate($quote, $fromSections ? null : array_map('strval', array_keys($typed)));
             if ($messages !== []) {
                 throw new LocalizedException(__(implode(' ', array_unique($messages))));
             }
@@ -96,10 +100,9 @@ class QuoteSubmitBefore implements ObserverInterface
                 $customer = null;
             }
         }
-        $checkoutValues = $checkoutCodes === [] ? [] : $this->checkoutAttributes->getOrderValues($quote);
         $isAdmin = $this->isAdmin();
-        // Only a checkout with the sections puts values on the quote: there the typed value wins (an empty one stays empty). An
-        // admin-created order, an API order or a checkout without the sections has none, so the account value is used.
+        // A value typed in the checkout sections wins. An empty field stays empty only when the order is placed from the sections; any
+        // other order (admin, API, PayPal Express, a checkout without the sections) takes the account value.
 
         $values = [];
         foreach ($attributes as $code => $attribute) {
@@ -112,8 +115,8 @@ class QuoteSubmitBefore implements ObserverInterface
             $quoteKey = 'customer_' . $code;
             if ($isAdmin && $quote->hasData($quoteKey)) {
                 $raw = $quote->getData($quoteKey);
-            } elseif ($typedInCheckout && in_array($code, $checkoutCodes, true)) {
-                $raw = $checkoutValues[$code] ?? null;
+            } elseif (isset($typed[$code]) || ($fromSections && in_array($code, $checkoutCodes, true))) {
+                $raw = $typed[$code] ?? null;
             } elseif ($customer !== null) {
                 $raw = $customer->getCustomAttribute($code)?->getValue();
             } else {

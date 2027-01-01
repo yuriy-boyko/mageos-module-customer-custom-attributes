@@ -28,8 +28,18 @@ class SettingConflictsTest extends TestCase
         self::assertSame([], $this->messages(false, true, false, true, ['mageos_hyva_checkout']));
         self::assertCount(1, $this->messages(false, true, false, true, ['customer_account_edit']), 'not in the checkout');
         $both = $this->messages(true, true, false, true, ['mageos_hyva_checkout']);
-        self::assertCount(1, $both);
-        self::assertStringContainsString('cannot be saved to the customer account', $both[0]);
+        self::assertCount(2, $both);
+        self::assertStringContainsString('cannot be shown in the checkout', $both[0]);
+        self::assertStringContainsString('cannot be saved to the customer account', $both[1]);
+    }
+
+    public function testAnAdminOnlyAttributeCannotBeInTheCheckout(): void
+    {
+        $messages = $this->messages(true, false, false, true, ['adminhtml_customer', 'mageos_hyva_checkout']);
+        self::assertCount(1, $messages);
+        self::assertStringContainsString('cannot be shown in the checkout', $messages[0]);
+        self::assertSame([], $this->messages(true, false, false, true, ['adminhtml_customer']), 'not in the checkout');
+        self::assertSame([], $this->messages(false, false, false, true, ['mageos_hyva_checkout']), 'not admin-only');
     }
 
     public function testTheEmailNeedsTheOrderSnapshotAndNoAdminOnly(): void

@@ -123,6 +123,9 @@ Core Magento accepts every user-defined attribute that a customer sends, in the 
 (`PUT /V1/customers/me`, GraphQL, `POST /V1/customers`). For such an attribute:
 
 - the field is never printed in the registration and account forms;
+- it cannot be shown in the checkout: the attribute screen refuses it together with "Hyvä Checkout" in **Show in Forms**. An attribute
+  that has both (saved with an older version or made by a data patch) is not asked for in the checkout, a value sent anyway is ignored,
+  and the order takes the account value. The next time you save it, remove "Hyvä Checkout";
 - a value sent anyway is ignored: the stored value is kept (a new customer gets none). This covers the storefront registration and
   account edit posts and the API with a customer token or without a token;
 - the admin, integrations (admin and integration tokens), imports, the command line and setup scripts can still change it;

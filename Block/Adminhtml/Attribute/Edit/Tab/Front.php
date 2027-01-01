@@ -127,7 +127,7 @@ class Front extends Generic
                 'title' => __('Customer Cannot Change This Value'),
                 'values' => $this->yesnoFactory->create()->toOptionArray(),
                 'value' => $attribute->getData('admin_only') ?? (int) $this->adminOnly->isAdminOnly($rules),
-                'note' => __('For internal values (a price level, an ERP id). A value sent by the customer is ignored: in the registration and account forms, in the API with a customer token or without a token. The field is never shown to the customer. The admin, integrations and imports can still change it. It cannot be required in the registration or account forms.'),
+                'note' => __('For internal values (a price level, an ERP id). A value sent by the customer is ignored: in the registration and account forms, in the API with a customer token or without a token. The field is never shown to the customer. The admin, integrations and imports can still change it. It cannot be required in the registration or account forms. It cannot be combined with "Hyvä Checkout" in Show in Forms.'),
             ]);
             $emailValues = [];
             foreach ($this->emailTypes->labels() as $code => $label) {

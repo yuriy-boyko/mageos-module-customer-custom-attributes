@@ -40,6 +40,8 @@ class QuoteSubmitBeforeTest extends TestCase
 {
     /** @var DataObject|null */
     private ?DataObject $order = null;
+    /** @var list<string[]|null> the codes each checkout validation was limited to (null: all) */
+    private array $validated = [];
 
     /**
      * @param array<string,array<string,mixed>> $rulesByCode validate rules of every attribute, by code
@@ -49,7 +51,8 @@ class QuoteSubmitBeforeTest extends TestCase
      * @param array<string,string> $quoteData data on the quote (the admin order create form puts customer_<code> there)
      * @param array<string,string> $typed the values typed in the checkout sections (on the quote)
      * @param bool $companionOn the companion module with the checkout sections is enabled
-     * @param bool|null $otherCheckout another checkout's source of CheckoutSections: whether it reports the sections (null: none)
+     * @param bool|null $otherCheckout another checkout's source of CheckoutSections: whether it says it places the order from its
+     *        sections; null: the companion says so for a storefront order, like Hyvä Checkout's Place Order
      * @return list<array<string, mixed>> the snapshot rows put on the order
      */
     private function rows(array $rulesByCode, array $values, array $checkoutCodes = [], array $messages = [], ?string $area = Area::AREA_FRONTEND, array $quoteData = [], array $typed = [], bool $companionOn = true, ?bool $otherCheckout = null): array
@@ -82,7 +85,11 @@ class QuoteSubmitBeforeTest extends TestCase
         $checkout = $this->createStub(CustomerCheckoutAttributes::class);
         $checkout->method('getCodes')->willReturn($checkoutCodes);
         $checkout->method('getOrderValues')->willReturn($typed);
-        $checkout->method('validate')->willReturn($messages);
+        $this->validated = [];
+        $checkout->method('validate')->willReturnCallback(function (Quote $quote, ?array $onlyCodes = null) use ($messages): array {
+            $this->validated[] = $onlyCodes;
+            return $messages;
+        });
         $state = $this->createStub(State::class);
         // null: no area is set (the command line, a setup script), State throws
         $area === null
@@ -100,7 +107,7 @@ class QuoteSubmitBeforeTest extends TestCase
             $visibility,
             $checkout,
             $state,
-            new CheckoutSections($state, $modules, $otherCheckout === null ? [] : ['other' => $this->source($otherCheckout)]),
+            new CheckoutSections($state, $modules, ['checkout' => $this->source($otherCheckout ?? ($companionOn && $area === Area::AREA_FRONTEND))]),
             new ValidateRulesBuilder(new \MageOS\CustomerCustomAttributes\Service\EmailTypes(), new \MageOS\CustomerCustomAttributes\Service\CheckoutPositions())
         );
         $order = $this->order = new DataObject(['store_id' => 1]);
@@ -213,6 +220,40 @@ class QuoteSubmitBeforeTest extends TestCase
 
         $this->expectException(LocalizedException::class);
         $this->rows(['a' => []], ['a' => '1'], ['a'], ['refused'], 'graphql', [], [], false, true);
+    }
+
+    public function testAStorefrontOrderPlacedElsewhereAsksNothingAndUsesTheAccountValue(): void
+    {
+        // PayPal Express from the cart, or a website with the Luma checkout, while the companion is enabled: the customer saw no section
+        $rows = $this->rows(['a' => []], ['a' => 'account a'], ['a'], ['"Label a" is a required value.'], Area::AREA_FRONTEND, [], [], true, false);
+
+        self::assertSame(['a' => 'account a'], $this->valuesOf($rows));
+        self::assertSame([], $this->validated, 'no field is asked for');
+    }
+
+    public function testAStorefrontOrderPlacedElsewhereKeepsWhatWasTypedInTheCheckout(): void
+    {
+        // PayPal Express chosen in the checkout: the order is placed when the customer comes back from PayPal
+        $rows = $this->rows(['a' => [], 'b' => []], ['a' => 'account a', 'b' => 'account b'], ['a', 'b'], [], Area::AREA_FRONTEND, [], ['a' => 'typed'], true, false);
+
+        self::assertSame(['a' => 'typed', 'b' => 'account b'], $this->valuesOf($rows));
+        self::assertSame([['a']], $this->validated, 'only the typed value is checked');
+
+        $rows = $this->rows(['a' => [], 'b' => []], [], ['a', 'b'], [], Area::AREA_FRONTEND, ['customer_id' => 0], ['a' => 'typed by a guest'], true, false);
+        self::assertSame(['a' => 'typed by a guest'], $this->valuesOf($rows));
+    }
+
+    public function testAnInvalidTypedValueIsRefusedWhereverTheOrderIsPlaced(): void
+    {
+        $this->expectException(LocalizedException::class);
+        $this->rows(['a' => []], [], ['a'], ['not valid'], Area::AREA_FRONTEND, [], ['a' => 'typed'], true, false);
+    }
+
+    public function testAnOrderPlacedFromTheSectionsChecksEveryField(): void
+    {
+        $this->rows(['a' => [], 'b' => []], [], ['a', 'b'], [], Area::AREA_FRONTEND, [], ['a' => 'typed']);
+
+        self::assertSame([null], $this->validated);
     }
 
     private function source(bool $hasSections): CheckoutSectionsSourceInterface
